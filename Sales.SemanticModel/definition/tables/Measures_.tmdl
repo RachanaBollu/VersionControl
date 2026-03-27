@@ -1,0 +1,38 @@
+table Measures_
+	lineageTag: 0dd05180-5b43-49f7-acf2-331d93d109b0
+
+	measure 'Total Sales Value' =
+			
+			SUM('Sales Data'[Sales])
+		lineageTag: 8d44d580-2e02-4bb6-9fe4-ef7b9f572620
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '2025 Sales' =
+			
+			CALCULATE(SUM('Sales Data'[Sales]), 'Sales Data'[Year] = 2025)
+		lineageTag: 88919720-448a-47c7-9d50-313589c85aa3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Sales' =
+			
+			IF(ISINSCOPE('Sales Data'[Segment]),
+			AVERAGE('Sales Data'[Sales]), BLANK()
+			)
+		lineageTag: 7429e4ad-4dae-4528-88aa-ed961a7efb4f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Measures_ = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
